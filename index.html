@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHITRANGAN - International Film & Theatre Festival</title>
+  <style>
+    :root {
+      --bg:#080707;
+      --panel:#120e0d;
+      --panel2:#1b1311;
+      --gold:#c99a4a;
+      --gold2:#f0d69b;
+      --red:#6d171e;
+      --cream:#f5efe4;
+      --muted:#c0b6a7;
+      --line:rgba(201,154,74,.35);
+    }
+    * { box-sizing: border-box; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; height: auto; }
+    .wrap { width: min(1200px, 92%); margin: 0 auto; }
+    body { 
+      background: var(--bg); 
+      color: var(--cream); 
+      font-family: 'DM Sans', Arial, sans-serif; 
+      line-height: 1.65; 
+      margin: 0; 
+      overflow-x: hidden;
+    }
+    /* Header */
+    .cv-header { background: rgba(7,6,6,.97); border-bottom: 1px solid var(--line); position: relative; z-index: 10; }
+    .cv-nav { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 15px 0; }
+    .cv-brand { display: flex; align-items: center; gap: 12px; min-width: 230px; }
+    .cv-brandmark { width: 44px; height: 44px; border: 1px solid var(--gold); border-radius: 50%; display: grid; place-items: center; color: var(--gold2); font-family: Georgia, serif; font-size: 22px; box-shadow: 0 0 18px #c99a4a22; }
+    .cv-brandname { font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 17px; letter-spacing: 1.5px; color: var(--gold2); line-height: 1.1; }
+    .cv-brandname small { display: block; font: 700 8px 'DM Sans', Arial, sans-serif; letter-spacing: 1.7px; color: #e8dfd0; margin-top: 6px; }
+    .cv-navlinks { display: flex; align-items: center; justify-content: flex-end; gap: 20px; flex-wrap: wrap; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #eee; }
+    .cv-navlinks a { transition: color .2s; }
+    .cv-navlinks a:hover { color: var(--gold2); }
+    /* Hero */
+    .cv-hero { background: #100b09; position: relative; }
+    .cv-hero img { display: block; width: 100%; height: auto; }
+    .cv-hero-foot { background: linear-gradient(90deg,#160c0b,#2a1110,#160c0b); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); text-align: center; padding: 15px 18px; color: var(--gold2); font-family: Cinzel, Georgia, serif; letter-spacing: 2px; font-size: clamp(11px,1.5vw,16px); }
+    /* Sections */
+    .cv-section { padding: 48px 0; border-bottom: 1px solid rgba(255,255,255,.07); position: relative; }
+    .cv-section.cv-dark { background: linear-gradient(135deg,#0b0908,#17100e 55%,#0a0808); }
+    .cv-section.cv-red { background: radial-gradient(ellipse at 80% 20%,#431719 0,transparent 48%),linear-gradient(120deg,#130909,#0b0908 70%); }
+    .cv-kicker { font-size: 10px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+    .cv-heading { font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: clamp(27px,4vw,43px); line-height: 1.18; letter-spacing: .4px; color: var(--gold2); margin: 0; }
+    .cv-subheading { font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: #c8bba8; margin: 12px 0 0; }
+    .cv-section-head { text-align: center; margin: 0 auto 38px; max-width: 820px; }
+    .cv-section-head:after { content: ""; display: block; width: 95px; height: 1px; background: linear-gradient(90deg,transparent,var(--gold),transparent); margin: 20px auto 0; }
+    /* Edition Grid */
+    .cv-edition-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 35px; align-items: center; }
+    .cv-edition-title { font-family: Cinzel, Georgia, serif; font-size: clamp(45px,7vw,82px); font-weight: 800; line-height: .98; color: #f5e6c4; text-shadow: 0 8px 35px #000; }
+    .cv-edition-title span { color: var(--gold); }
+    .cv-date { display: inline-block; margin: 20px 0 15px; padding: 9px 17px; background: linear-gradient(90deg,#8a2429,#4e1117); border: 1px solid var(--gold); font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 19px; letter-spacing: 2px; }
+    .cv-venue { color: #e3d8c7; font-size: 14px; }
+    .cv-venue strong { color: var(--gold2); text-transform: uppercase; letter-spacing: 1.5px; font-size: 10px; }
+    /* Feature Pair */
+    .cv-feature-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .cv-feature-card { min-height: 260px; position: relative; overflow: hidden; border: 1px solid var(--line); padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; background: radial-gradient(circle at 80% 18%,#9c663022,transparent 30%), linear-gradient(145deg,#3c1b1b,#130e0d 68%); box-shadow: 0 18px 45px #0006; }
+    .cv-feature-card:before { content: ""; position: absolute; inset: 12px; border: 1px solid #d8b16b30; pointer-events: none; }
+    .cv-feature-card .cv-number { position: absolute; top: 23px; right: 26px; color: #e3c27c55; font-family: Cinzel, Georgia, serif; font-size: 56px; line-height: 1; }
+    .cv-feature-card .cv-label { position: relative; color: var(--gold2); font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .cv-feature-card h3 { position: relative; font-family: Cinzel, Georgia, serif; font-size: clamp(19px,2.5vw,28px); line-height: 1.15; margin: 8px 0 5px; color: #fff; }
+    .cv-feature-card p { position: relative; margin: 0; color: #d3c4b2; font-size: 11px; }
+    /* Schedule */
+    .cv-schedule-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .cv-time { background: #100d0b; padding: 23px 16px; text-align: center; }
+    .cv-time b { display: block; font-family: Cinzel, Georgia, serif; font-size: 21px; color: var(--gold2); margin-bottom: 5px; }
+    .cv-time span { font-size: 11px; color: #ded5c8; }
+    /* About */
+    .cv-about-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 42px; align-items: center; }
+    /* Stats */
+    .cv-stat-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cv-stat { border: 1px solid var(--line); padding: 22px 14px; text-align: center; background: linear-gradient(145deg,#211711,#0e0b09); }
+    .cv-stat b { display: block; color: var(--gold2); font: 700 31px Cinzel, Georgia, serif; }
+    .cv-stat span { display: block; color: #c9bda9; font-size: 9px; letter-spacing: 1.3px; text-transform: uppercase; }
+    /* Guests */
+    .cv-guest-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; }
+    .cv-guest { min-height: 142px; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 10px; border: 1px solid var(--line); background: linear-gradient(145deg,#312019,#100d0b 75%); text-align: center; position: relative; }
+    .cv-guest:before { content: ""; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 32px; height: 1px; background: var(--gold); }
+    .cv-guest b { font: 700 12px Cinzel, Georgia, serif; color: var(--gold2); line-height: 1.35; }
+    .cv-guest small { font-size: 8px; color: #c8bca9; letter-spacing: 1px; text-transform: uppercase; margin-top: 6px; }
+    /* Music */
+    .cv-music-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    .cv-music { min-height: 145px; display: flex; flex-direction: column; justify-content: flex-end; padding: 19px; border: 1px solid var(--line); background: radial-gradient(circle at 80% 20%,#c99a4a24,transparent 32%), linear-gradient(145deg,#2a1514,#100d0c); }
+    .cv-music b { font: 700 17px Cinzel, Georgia, serif; color: var(--gold2); }
+    .cv-music span { font-size: 9px; letter-spacing: 1.5px; color: #d3c5b1; text-transform: uppercase; }
+    /* Categories */
+    .cv-category-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .cv-category { padding: 23px; border: 1px solid var(--line); background: linear-gradient(145deg,#1a1511,#0e0c0b); }
+    .cv-category em { font-style: normal; color: var(--gold); font: 700 23px Cinzel, Georgia, serif; }
+    .cv-category h3 { font: 700 17px Cinzel, Georgia, serif; color: var(--gold2); margin: 9px 0; }
+    .cv-category p { font-size: 11px; color: #c6bdae; margin: 0; }
+    /* Global */
+    .cv-global { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+    .cv-global-number { font: 800 clamp(64px,10vw,120px) Cinzel, Georgia, serif; color: var(--gold2); line-height: 1; }
+    .cv-global-copy { font-size: 14px; color: #d1c5b4; }
+    .cv-global-copy strong { color: #f4dfb5; }
+    /* Contact */
+    .cv-contact { background: linear-gradient(120deg,#240e10,#0b0908); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; padding: 58px 20px; }
+    /* Footer */
+    .cv-footer { background: #050505; padding: 30px 0; text-align: center; color: #a99c89; font-size: 10px; letter-spacing: 1px; }
+    .cv-footer strong { display: block; color: var(--gold2); font: 700 16px Cinzel, Georgia, serif; letter-spacing: 2px; margin-bottom: 8px; }
+    .cv-note { font-size: 10px; color: #948875; margin-top: 12px; }
+    /* Responsive */
+    @media (max-width: 900px) {
+      .cv-nav { align-items: flex-start; flex-direction: column; }
+      .cv-navlinks { justify-content: flex-start; gap: 13px; }
+      .cv-edition-grid, .cv-about-grid, .cv-global { grid-template-columns: 1fr; }
+      .cv-guest-grid { grid-template-columns: repeat(3,1fr); }
+      .cv-stat-stack { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .cv-section { padding: 50px 0; }
+      .cv-nav { gap: 12px; }
+      .cv-navlinks { font-size: 9px; gap: 10px 14px; }
+      .cv-brand { min-width: 0; }
+      .cv-hero img { min-height: 0; object-fit: contain; }
+      .cv-feature-pair, .cv-schedule-strip { grid-template-columns: 1fr; }
+      .cv-feature-card { min-height: 190px; }
+      .cv-guest-grid { grid-template-columns: repeat(2,1fr); }
+      .cv-music-grid { grid-template-columns: repeat(2,1fr); }
+      .cv-category-grid { grid-template-columns: 1fr; }
+      .cv-stat-stack { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="chitrangan-v2">
+    <header class="cv-header">
+      <div class="cv-wrap cv-nav">
+        <a class="cv-brand" href="#cv-home">
+          <span class="cv-brandmark">✦</span>
+          <span class="cv-brandname">CHITRANGAN<small>INTERNATIONAL FILM & THEATRE FESTIVAL</small></span>
+        </a>
+        <nav class="cv-navlinks" aria-label="Main navigation">
+          <a href="#cv-home">Home</a>
+          <a href="#cv-2027">2027 Edition</a>
+          <a href="#cv-about">About</a>
+          <a href="#cv-guests">Guests</a>
+          <a href="#cv-music">Music</a>
+          <a href="#cv-past-editions">Past Editions</a>
+          <a href="#cv-films">Film Categories</a>
+          <a href="#cv-schedule">Schedule</a>
+          <a href="#cv-contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="cv-hero" id="cv-home">
+        <div class="cv-wrap">
+          <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiA0MiIgZmlsbD0iemV2Ij48cmVjdCB3aWR0aD0yMiwgaGVpZ2h0PSwyMiIvPjwvc3ZnPg==" alt="CHITRANGAN Festival" style="width:100%;height:auto;object-fit:contain;">
+          <div class="cv-hero-foot">CHITRANGAN INTERNATIONAL FILM & THEATRE FESTIVAL</div>
+        </div>
+      </section>
+
+      <section class="cv-section cv-red" id="cv-2027">
+        <div class="cv-wrap">
+          <div class="cv-section-head"><div class="cv-kicker">ANNOUNCING</div><h2 class="cv-heading">2027 Edition</h2></div>
+          <div class="cv-edition-grid">
+            <div>
+              <div class="cv-date">December 15-20, 2027</div>
+              <div class="cv-edition-title">Chitrangan<br><span>International Film & Theatre Festival</span></div>
+            </div>
+            <div class="cv-venue"><strong>Rewa, Madhya Pradesh</strong> — India's heartland celebrating independent cinema</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cv-section" id="cv-about">
+        <div class="cv-wrap">
+          <div class="cv-about-grid">
+            <div>
+              <div class="cv-kicker">ABOUT CHITRANGAN</div>
+              <h2 class="cv-heading">Bringing Worlds Together</h2>
+              <p class="cv-subheading">An international platform connecting filmmakers, theatre artists and audiences across borders. Since our inception, Chitrangan has grown into a celebrated festival showcasing the best of independent cinema, theatre and music from around the globe.</p>
+              <p>From 50+ countries to India's celebrated artists and iconic music acts, Chitrangan is a meeting place for independent cinema, creative storytelling and cultural exchange. We believe in the power of stories to transcend boundaries and bring communities together.</p>
+            </div>
+            <div>
+              <div class="cv-stat-stack">
+                <div class="cv-stat"><b>50+</b><span>Countries</span></div>
+                <div class="cv-stat"><b>10K+</b><span>Audience</span></div>
+              </div>
+              <div class="cv-venue"><strong>Organized by</strong> Rang Utsav Natya Samiti, Rewa</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cv-section cv-dark" id="cv-guests">
+        <div class="cv-wrap">
+          <div class="cv-section-head"><div class="cv-kicker">GUESTS & ARTISTS</div><h2 class="cv-heading">Our Family</h2></div>
+          <div class="cv-guest-grid">
+            <article class="cv-guest"><b>Feature Film</b><small>International Selection</small></article>
+            <article class="cv-guest"><b>Theatre</b><small>Live Performance</small></article>
+            <article class="cv-guest"><b>Music</b><small>Traditional & Contemporary</small></article>
+            <article class="cv-guest"><b>Industry</b><small>Professionals</small></article>
+            <article class="cv-guest"><b>Media</b><small>Press & Reviews</small></article>
+            <article class="cv-guest"><b>Sponsors</b><small>Supporting Partners</small></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="cv-section cv-dark" id="cv-music">
+        <div class="cv-wrap">
+          <div class="cv-section-head"><div class="cv-kicker">MUSIC & PERFORMANCE</div><h2 class="cv-heading">Soundtrack of Chitrangan</h2></div>
+          <div class="cv-music-grid">
+            <article class="cv-music"><b>Folk</b><span>Traditional Sounds</span></article>
+            <article class="cv-music"><b>Classical</b><span>Classical Traditions</span></article>
+            <article class="cv-music"><b>Independent</b><span>Original Compositions</span></article>
+            <article class="cv-music"><b>World</b><span>Global Fusion</span></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="cv-section" id="cv-films">
+        <div class="cv-wrap">
+          <div class="cv-section-head"><div class="cv-kicker">Independent cinema · Global voices</div><h2 class="cv-heading">Film Submission Categories</h2><p class="cv-subheading">Choose the category that best represents your film</p></div>
+          <div class="cv-category-grid">
+            <article class="cv-category"><em>01</em><h3>Inspirational</h3><p>Stories that inspire through courage, determination, real-life experiences and positive messages.</p></article>
+            <article class="cv-category"><em>02</em><h3>Social Awareness & Women Empowerment</h3><p>Films highlighting social issues, equality, women's rights and positive change.</p></article>
+            <article class="cv-category"><em>03</em><h3>Culture, Heritage & Humanity</h3><p>Stories celebrating cultural diversity, traditions, human values and compassion.</p></article>
+            <article class="cv-category"><em>04</em><h3>Environment & Wildlife</h3><p>Films focused on nature conservation, environmental protection and wildlife.</p></article>
+            <article class="cv-category"><em>05</em><h3>Youth, Education & Social Development</h3><p>Stories about education, youth empowerment, learning and social development.</p></article>
+          </div>
+          <div style="text-align:center;margin-top:28px"><a class="cv-cta" href="#cv-contact">FILM SUBMISSION ENQUIRIES</a></div>
+        </div>
+      </section>
+
+      <section class="cv-section" id="cv-schedule">
+        <div class="cv-wrap">
+          <div class="cv-section-head"><div class="cv-kicker">SCHEDULE</div><h2 class="cv-heading">Festival Timeline</h2></div>
+          <div class="cv-schedule-strip">
+            <div class="cv-time"><b>Day 1</b><span>Opening Ceremony & Inaugural Film</span></div>
+            <div class="cv-time"><b>Day 2</b><span>Feature Films & Documentary Showcase</span></div>
+            <div class="cv-time"><b>Day 3</b><span>Theatre Performances & Music Night</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cv-section cv-red">
+        <div class="cv-wrap cv-global">
+          <div><div class="cv-kicker">An international platform</div><div class="cv-global-number">50+</div><div class="cv-subheading">Countries represented through films</div></div>
+          <div class="cv-global-copy"><strong>From 50+ countries to India's celebrated artists and iconic music acts</strong> — Chitrangan brings the world of cinema, theatre and music to the heart of Madhya Pradesh. A meeting place for independent cinema, creative storytelling and cultural exchange.</div>
+        </div>
+      </section>
+
+      <section class="cv-contact" id="cv-contact">
+        <div class="cv-kicker">Rang Utsav Natya Samiti · Rewa</div>
+        <h2 class="cv-heading">Be Part of the Chitrangan Story</h2>
+        <p class="cv-subheading">CHITRANGAN — WHERE STORIES, STARS & CULTURES COME TOGETHER.</p>
+        <p style="color:#d2c7b8;font-size:13px;margin:22px auto 0;max-width:650px">For festival, participation and film submission enquiries, connect with the Chitrangan organizing team.</p>
+      </section>
+    </main>
+
+    <footer class="cv-footer">
+      <div class="cv-wrap">
+        <strong>CHITRANGAN</strong>INTERNATIONAL FILM & THEATRE FESTIVAL<br>Organized by Rang Utsav Natya Samiti, Rewa, Madhya Pradesh, India
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
