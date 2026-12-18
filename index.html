@@ -38,6 +38,11 @@
     .cv-navlinks { display: flex; align-items: center; justify-content: flex-end; gap: 20px; flex-wrap: wrap; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #eee; }
     .cv-navlinks a { transition: color .2s; }
     .cv-navlinks a:hover { color: var(--gold2); }
+    /* In-page menu */
+    .cv-page-menu { background: rgba(7,6,6,.97); border-bottom: 1px solid var(--line); padding: 12px 0; position: relative; z-index: 5; }
+    .cv-page-menu .cv-wrap { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #eee; }
+    .cv-page-menu a { transition: color .2s; }
+    .cv-page-menu a:hover { color: var(--gold2); }
     /* Hero */
     .cv-hero { background: #100b09; position: relative; }
     .cv-hero img { display: block; width: 100%; height: auto; }
@@ -137,17 +142,6 @@
           <span class="cv-brandmark">✦</span>
           <span class="cv-brandname">CHITRANGAN<small>INTERNATIONAL FILM & THEATRE FESTIVAL</small></span>
         </a>
-        <nav class="cv-navlinks" aria-label="Main navigation">
-          <a href="#cv-home">Home</a>
-          <a href="#cv-2027">2027 Edition</a>
-          <a href="#cv-about">About</a>
-          <a href="#cv-guests">Guests</a>
-          <a href="#cv-music">Music</a>
-          <a href="#cv-past-editions">Past Editions</a>
-          <a href="#cv-films">Film Categories</a>
-          <a href="#cv-schedule">Schedule</a>
-          <a href="#cv-contact">Contact</a>
-        </nav>
       </div>
     </header>
 
@@ -158,6 +152,20 @@
           <div class="cv-hero-foot">CHITRANGAN INTERNATIONAL FILM & THEATRE FESTIVAL</div>
         </div>
       </section>
+
+      <nav class="cv-page-menu" aria-label="Page menu">
+        <div class="cv-wrap">
+          <a href="#cv-home">Home</a>
+          <a href="#cv-2027">2027 Edition</a>
+          <a href="#cv-about">About</a>
+          <a href="#cv-guests">Guests</a>
+          <a href="#cv-music">Music</a>
+          <a href="#cv-past-editions">Past Editions</a>
+          <a href="#cv-films">Film Categories</a>
+          <a href="#cv-schedule">Schedule</a>
+          <a href="#cv-contact">Contact</a>
+        </div>
+      </nav>
 
       <section class="cv-section cv-red" id="cv-2027">
         <div class="cv-wrap">
