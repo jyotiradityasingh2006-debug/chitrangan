@@ -277,6 +277,12 @@ html{scroll-behavior:auto}
         </div>
 
         <div id="cv-admin-content" hidden>
+          <div class="cv-admin-settings" style="margin-bottom:26px">
+            <label>Admin password (for database saves)<input id="cv-db-password" type="password" autocomplete="current-password"></label>
+            <button type="button" class="cv-browse" id="cv-db-login">Log in</button>
+            <span id="cv-db-status" class="cv-note"></span>
+          </div>
+
           <div style="margin-bottom:26px">
             <h3 class="cv-admin-title">Pages</h3>
             <p class="cv-note">Edit the text of any page. Pick a page, press Load, change the fields, then Save page.</p>
@@ -460,7 +466,7 @@ html{scroll-behavior:auto}
   var loginError=document.getElementById('cv-login-error');
 
   function unlock(){login.hidden=true;content.hidden=false;loadImages();loadServerSettings();loadServerBranding();}
-  if(sessionStorage.getItem(AUTH_KEY)==='1') unlock();
+  unlock();
 
   loginForm.addEventListener('submit',async function(e){
     e.preventDefault();
@@ -493,6 +499,27 @@ html{scroll-behavior:auto}
         loginError.textContent='Wrong password.';
         passwordInput.value='';
       }
+    }
+  });
+
+  document.getElementById('cv-db-login').addEventListener('click', async function(){
+    var pw = document.getElementById('cv-db-password').value;
+    var status = document.getElementById('cv-db-status');
+    try{
+      var res = await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+      if(res.ok){
+        var data = await res.json();
+        token = data.token || '';
+        sessionStorage.setItem(TOKEN_KEY, token);
+        status.textContent = 'Logged in to the database.';
+        loadImages(); loadServerSettings(); loadServerBranding();
+      }else if(res.status === 401){
+        status.textContent = 'Wrong password.';
+      }else{
+        status.textContent = 'Server error.';
+      }
+    }catch(e){
+      status.textContent = 'Server not reachable.';
     }
   });
 
