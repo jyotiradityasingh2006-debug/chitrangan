@@ -210,7 +210,7 @@ html{scroll-behavior:auto}
     <section class="cv-section" id="cv-guests">
       <div class="cv-wrap">
         <div class="cv-section-head"><div class="cv-kicker">A legacy of distinguished names</div><h2 class="cv-heading" data-cv="guests-h2-1">Guests from Cinema & Theatre</h2><p class="cv-subheading" data-cv="guests-p-1">Celebrated personalities welcomed by Chitrangan</p></div>
-        <div class="cv-guest-grid">
+        <div class="cv-guest-grid" data-list="guests">
           <div class="cv-guest"><b data-cv="guests-b-1">Kumud Mishra</b><small data-cv="guests-small-2">Indian Cinema</small></div>
           <div class="cv-guest"><b data-cv="guests-b-2">Piyush Mishra</b><small data-cv="guests-small-3">Indian Cinema & Theatre</small></div>
           <div class="cv-guest"><b data-cv="guests-b-3">Raghubir Yadav</b><small data-cv="guests-small-4">Indian Cinema</small></div>
@@ -249,6 +249,7 @@ html{scroll-behavior:auto}
       </div>
     </section>
 
+    <section class="cv-section cv-dark"><div class="cv-wrap"><div class="cv-section-head"><div class="cv-kicker">From the festival</div><h2 class="cv-heading">Guests in Pictures</h2></div><div class="cv-photo-strip" data-place="guests"></div></div></section>
   </main>
   <footer class="cv-footer"><div class="cv-wrap"><strong data-cv="guests-strong-2">CHITRANGAN</strong>INTERNATIONAL FILM & THEATRE FESTIVAL<br>Organized by Rang Utsav Natya Samiti, Rewa, Madhya Pradesh, India</div></footer>
 </div>
@@ -365,6 +366,7 @@ html{scroll-behavior:auto}
   fetch('/api/branding').then(function(r){return r.ok?r.json():null;}).then(applyBranding).catch(function(){});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>
 <!-- cv-polish -->

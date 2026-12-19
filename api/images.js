@@ -8,7 +8,9 @@ function clean(doc) {
     publicId: doc.publicId,
     size: doc.size,
     year: doc.year || '',
+    place: doc.place || '',
     caption: doc.caption || '',
+    priority: typeof doc.priority === 'number' ? doc.priority : 100,
     createdAt: doc.createdAt
   };
 }
@@ -19,8 +21,21 @@ module.exports = async (req, res) => {
 
   if (req.method === 'GET') {
     const year = req.query && req.query.year ? String(req.query.year) : '';
-    const filter = year ? { year: year } : { $or: [{ year: '' }, { year: { $exists: false } }] };
-    const list = await col.find(filter).sort({ createdAt: -1 }).toArray();
+    const place = req.query && req.query.place ? String(req.query.place) : '';
+    let filter;
+    if (year) {
+      filter = { year: year };
+    } else if (place && place !== 'gallery') {
+      filter = { place: place };
+    } else {
+      filter = {
+        $and: [
+          { $or: [{ year: '' }, { year: { $exists: false } }] },
+          { $or: [{ place: 'gallery' }, { place: { $exists: false } }] }
+        ]
+      };
+    }
+    const list = await col.find(filter).sort({ priority: 1, createdAt: -1 }).toArray();
     return res.status(200).json(list.map(clean));
   }
 
@@ -36,7 +51,9 @@ module.exports = async (req, res) => {
       publicId: i.publicId || '',
       size: i.size || 0,
       year: i.year || '',
+      place: i.place || '',
       caption: i.caption || '',
+      priority: Number.isFinite(Number(i.priority)) ? Number(i.priority) : 100,
       createdAt: new Date()
     }));
     if (!docs.length) return res.status(400).json({ error: 'No valid images' });
@@ -57,6 +74,8 @@ module.exports = async (req, res) => {
     const update = {};
     if (typeof body.caption === 'string') update.caption = body.caption;
     if (typeof body.year === 'string') update.year = body.year;
+    if (typeof body.place === 'string') update.place = body.place;
+    if (body.priority !== undefined && Number.isFinite(Number(body.priority))) update.priority = Number(body.priority);
     if (!Object.keys(update).length) return res.status(400).json({ error: 'Nothing to update' });
     await col.updateOne({ _id: objectId }, { $set: update });
     return res.status(200).json({ ok: true });

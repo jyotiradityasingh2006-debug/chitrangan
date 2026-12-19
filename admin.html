@@ -234,6 +234,18 @@ html{scroll-behavior:auto}
 #chitrangan-v2 .cv-branding-preview span{display:block;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#948875;margin-bottom:8px}
 #chitrangan-v2 .cv-branding-preview img{width:100%;height:auto;display:block;background:#fff}
 #chitrangan-v2 .cv-admin-settings input[type=file]{font:12px 'DM Sans',Arial,sans-serif;padding:6px 0;border:0;background:none;min-width:0;color:#c8bca9}
+#chitrangan-v2 .cv-admin-gallery{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));overflow-x:hidden}
+#chitrangan-v2 .cv-admin-card{min-width:0}
+#chitrangan-v2 .cv-admin-card img{max-height:300px;object-fit:contain}
+#chitrangan-v2 .cv-admin-meta{flex-wrap:wrap}
+#chitrangan-v2 .cv-admin-meta input{min-width:0}
+#chitrangan-v2 .cv-admin-priority{width:70px;flex:0 0 auto;background:#0a0807;border:1px solid var(--line);color:var(--cream);padding:6px 8px;font:11px 'DM Sans',Arial,sans-serif}
+#chitrangan-v2 .cv-list-items{display:grid;gap:10px;margin-top:14px}
+#chitrangan-v2 .cv-list-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;border:1px solid var(--line);padding:10px;background:#0f0c0b}
+#chitrangan-v2 .cv-list-row input{background:#0a0807;border:1px solid var(--line);color:var(--cream);padding:8px 10px;font:12px 'DM Sans',Arial,sans-serif;min-width:0}
+#chitrangan-v2 .cv-list-row input[type=file]{font-size:11px;padding:4px 0;border:0;background:none}
+#chitrangan-v2 .cv-list-row .cv-admin-del{justify-self:start}
+@media(max-width:700px){#chitrangan-v2 .cv-list-row{grid-template-columns:1fr}}
 </style>
 
 <div id="chitrangan-v2">
@@ -291,8 +303,9 @@ html{scroll-behavior:auto}
             <h3 class="cv-admin-title">Gallery</h3>
           </div>
           <div class="cv-admin-settings">
-            <label>Edition year<select id="cv-upload-year"><option value="">General / Gallery</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></label>
+            <label>Upload to<select id="cv-upload-target"><option value="">Gallery</option><option value="guests">Guests page</option><option value="2027">2027 Edition page</option><option value="edition-brings">What the Edition Brings</option><option value="past-2021">Past Edition 2021</option><option value="past-2022">Past Edition 2022</option><option value="past-2023">Past Edition 2023</option><option value="past-2024">Past Edition 2024</option><option value="past-2025">Past Edition 2025</option><option value="past-2026">Past Edition 2026</option></select></label>
             <label>Caption (optional)<input id="cv-upload-caption" type="text" placeholder="write something about the image" autocomplete="off"></label>
+            <label>Priority<input id="cv-upload-priority" type="number" value="100" min="0" step="10" style="min-width:90px"></label>
           </div>
           <div class="cv-dropzone" id="cv-dropzone">
             <div class="cv-drop-icon">🖼️</div>
@@ -321,6 +334,17 @@ html{scroll-behavior:auto}
             <div><span>Logo preview</span><img id="cv-logo-preview" alt="Logo preview" style="display:none"></div>
             <div><span>Poster preview</span><img id="cv-poster-preview" alt="Poster preview" style="display:none"></div>
           </div>
+
+          <div class="cv-admin-block">
+            <h3 class="cv-admin-title">Lists (People &amp; Cards)</h3>
+          </div>
+          <div class="cv-admin-settings">
+            <label>List<select id="cv-list-select"><option value="guests">Guests</option><option value="2027-features">2027 Edition features</option><option value="edition-brings">What the Edition Brings</option></select></label>
+            <button type="button" class="cv-browse" id="cv-load-list">Load list</button>
+            <button type="button" class="cv-browse" id="cv-add-item">+ Add item</button>
+            <button type="button" class="cv-browse" id="cv-save-list">Save list</button>
+          </div>
+          <div id="cv-list-items" class="cv-list-items"></div>
 
           <div class="cv-admin-block">
             <h3 class="cv-admin-title">Password</h3>
@@ -545,10 +569,13 @@ html{scroll-behavior:auto}
       var capInput=document.createElement('input');
       capInput.type='text'; capInput.className='cv-admin-caption';
       capInput.value=img.caption||''; capInput.placeholder='Caption';
+      var priInput=document.createElement('input');
+      priInput.type='number'; priInput.className='cv-admin-priority';
+      priInput.value=(img.priority!==undefined?img.priority:100); priInput.title='Priority (lower shows first)';
       var capSave=document.createElement('button');
       capSave.className='cv-admin-del'; capSave.textContent='Save';
-      capSave.addEventListener('click',function(){saveCaption(img,capInput.value);});
-      capRow.append(capInput,capSave);
+      capSave.addEventListener('click',function(){saveImageFields(img,capInput.value,priInput.value);});
+      capRow.append(capInput,priInput,capSave);
       card.append(pic,meta,capRow);
       gallery.appendChild(card);
     });
@@ -567,18 +594,19 @@ html{scroll-behavior:auto}
     render();
   }
 
-  async function saveCaption(img, caption){
+  async function saveImageFields(img, caption, priority){
+    priority=Number(priority)||100;
     if(useServer){
       try{
-        var res=await fetch(API+'/images',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id:img.id,caption:caption})});
+        var res=await fetch(API+'/images',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id:img.id,caption:caption,priority:priority})});
         if(!res.ok) throw new Error();
-        img.caption=caption;
-        alert('Caption saved.');
-      }catch(e){ alert('Could not save the caption.'); }
+        img.caption=caption; img.priority=priority;
+        alert('Image saved.');
+      }catch(e){ alert('Could not save the image.'); }
     }else{
-      img.caption=caption;
+      img.caption=caption; img.priority=priority;
       saveLocal();
-      alert('Caption saved on this device.');
+      alert('Image saved on this device.');
     }
   }
 
@@ -655,6 +683,17 @@ html{scroll-behavior:auto}
     });
   }
 
+  function uploadMeta(){
+    var target=document.getElementById('cv-upload-target').value;
+    var past=/^past-(\d{4})$/.exec(target);
+    return {
+      year: past?past[1]:'',
+      place: past?'':(target||'gallery'),
+      caption: document.getElementById('cv-upload-caption').value.trim(),
+      priority: Number(document.getElementById('cv-upload-priority').value)||100
+    };
+  }
+
   async function uploadOne(file){
     var item=null;
     if(USE_CLOUDINARY){
@@ -676,10 +715,10 @@ html{scroll-behavior:auto}
         throw new Error('Upload failed ('+res.status+')'+(detail?': '+detail:''));
       }
       var data=await res.json();
-      item={name:file.name,size:toUpload.size,url:data.secure_url.replace('/upload/','/upload/q_auto,f_auto/'),publicId:data.public_id,year:document.getElementById('cv-upload-year').value,caption:document.getElementById('cv-upload-caption').value.trim()};
+      item=Object.assign({name:file.name,size:toUpload.size,url:data.secure_url.replace('/upload/','/upload/q_auto,f_auto/'),publicId:data.public_id},uploadMeta());
     }else{
       var dataUrl=await fileToDataUrl(file);
-      item={name:file.name,size:file.size,url:dataUrl,publicId:'',year:document.getElementById('cv-upload-year').value,caption:document.getElementById('cv-upload-caption').value.trim()};
+      item=Object.assign({name:file.name,size:file.size,url:dataUrl,publicId:''},uploadMeta());
     }
     if(useServer){
       var saved=await fetch(API+'/images',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({images:[item]})});
@@ -863,6 +902,66 @@ html{scroll-behavior:auto}
     }
   });
   renderBranding();
+
+  var listSelect=document.getElementById('cv-list-select');
+  var listItemsEl=document.getElementById('cv-list-items');
+  function addListRow(item){
+    var row=document.createElement('div');
+    row.className='cv-list-row';
+    row.innerHTML='<input data-field="title" placeholder="Title / Name"><input data-field="subtitle" placeholder="Label / Role"><input data-field="text" placeholder="Description"><input data-field="photo" placeholder="Photo URL"><input data-field="photoFile" type="file" accept="image/*"><button type="button" class="cv-admin-del">Remove</button>';
+    row.querySelector('[data-field=title]').value=item.title||'';
+    row.querySelector('[data-field=subtitle]').value=item.subtitle||'';
+    row.querySelector('[data-field=text]').value=item.text||'';
+    row.querySelector('[data-field=photo]').value=item.photo||'';
+    row.querySelector('.cv-admin-del').addEventListener('click',function(){row.remove();});
+    listItemsEl.appendChild(row);
+  }
+  async function loadList(){
+    var name=listSelect.value;
+    var items=[];
+    try{
+      var local=JSON.parse(localStorage.getItem('chitra-lists')||'{}');
+      if(local[name]) items=local[name];
+    }catch(e){}
+    try{
+      var res=await fetch(API+'/lists?name='+encodeURIComponent(name));
+      if(res.ok){ var doc=await res.json(); if(doc.items&&doc.items.length) items=doc.items; }
+    }catch(e){}
+    listItemsEl.innerHTML='';
+    if(!items.length) items=[{title:'',subtitle:'',text:'',photo:''}];
+    items.forEach(addListRow);
+  }
+  document.getElementById('cv-add-item').addEventListener('click',function(){addListRow({});});
+  document.getElementById('cv-load-list').addEventListener('click',loadList);
+  listSelect.addEventListener('change',loadList);
+  document.getElementById('cv-save-list').addEventListener('click',async function(){
+    var name=listSelect.value;
+    var rows=Array.prototype.slice.call(listItemsEl.querySelectorAll('.cv-list-row'));
+    try{
+      var items=[];
+      for(var i=0;i<rows.length;i++){
+        var row=rows[i];
+        function get(f){ return row.querySelector('[data-field='+f+']').value.trim(); }
+        var photo=get('photo');
+        var fileInput=row.querySelector('[data-field=photoFile]');
+        if(fileInput.files[0]) photo=await uploadFile(fileInput.files[0]);
+        items.push({title:get('title'),subtitle:get('subtitle'),text:get('text'),photo:photo});
+      }
+      var all=JSON.parse(localStorage.getItem('chitra-lists')||'{}');
+      all[name]=items;
+      localStorage.setItem('chitra-lists',JSON.stringify(all));
+      if(token){
+        var res=await fetch(API+'/lists',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({name:name,items:items})});
+        if(!res.ok) throw new Error();
+        alert('List saved to the database.');
+      }else{
+        alert('List saved on this device.');
+      }
+    }catch(err){
+      alert(err&&err.message?err.message:'Could not save the list.');
+    }
+  });
+  loadList();
 
   document.getElementById('cv-change-password').addEventListener('click',async function(){
     var current=document.getElementById('cv-pass-current');
