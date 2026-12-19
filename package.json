@@ -1,0 +1,9 @@
+{
+  "name": "chitrangan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CHITRANGAN International Film & Theatre Festival website",
+  "dependencies": {
+    "mongodb": "^6.3.0"
+  }
+}
