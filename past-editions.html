@@ -192,6 +192,17 @@ html{scroll-behavior:auto}
   #chitrangan-v2 .cv-heading{font-size:48px}
   #chitrangan-v2 .cv-copy,#chitrangan-v2 .cv-global-copy{font-size:16px}
 }
+/* past edition years */
+#chitrangan-v2 .cv-year-block{padding:24px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#chitrangan-v2 .cv-year-block:last-child{border-bottom:0}
+#chitrangan-v2 .cv-year-title{font-family:Cinzel,Georgia,serif;font-weight:700;color:var(--gold2);font-size:clamp(24px,3vw,34px);margin:0 0 6px;letter-spacing:1px}
+#chitrangan-v2 .cv-year-copy{color:#d4cabc;font-size:13px;margin:0 0 16px;max-width:760px}
+#chitrangan-v2 .cv-year-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#chitrangan-v2 .cv-year-gallery figure{margin:0;border:1px solid var(--line);background:#100d0b}
+#chitrangan-v2 .cv-year-gallery img{width:100%;height:auto;display:block}
+#chitrangan-v2 .cv-year-gallery figcaption{padding:8px 10px;font-size:10px;letter-spacing:.5px;color:#c8bca9}
+#chitrangan-v2 .cv-year-gallery .cv-year-empty{grid-column:1/-1;border:1px dashed #2a2522;padding:18px;text-align:center;color:#948875;font-size:11px}
+@media(max-width:600px){#chitrangan-v2 .cv-year-gallery{grid-template-columns:repeat(2,1fr)}}
 </style>
 
 <div id="chitrangan-v2">
@@ -205,7 +216,7 @@ html{scroll-behavior:auto}
     </div>
   </header>
   <main>
-<nav class="cv-page-menu" aria-label="Page menu"><div class="cv-wrap"><a href="index.html">Home</a><a href="2027.html">2027 Edition</a><a href="about.html">About</a><a href="guests.html">Guests</a><a href="music.html">Music</a><a href="past-editions.html" class="active">Past Editions</a><a href="submit-film.html">Submit Your Film</a><a href="images.html">Pictures</a><a href="schedule.html">Schedule</a><a href="contact.html">Contact</a></div></nav>
+<nav class="cv-page-menu" aria-label="Page menu"><div class="cv-wrap"><a href="index.html">Home</a><a href="2027.html">2027 Edition</a><a href="about.html">About</a><a href="guests.html">Guests</a><a href="music.html">Music</a><a href="past-editions.html" class="active">Past Editions</a><a href="submit-film.html">Submit Your Film</a><a href="images.html">Gallery</a><a href="schedule.html">Schedule</a><a href="contact.html">Contact</a></div></nav>
 
     <section class="cv-section cv-dark" id="cv-past-editions">
       <div class="cv-wrap cv-global">
@@ -230,6 +241,46 @@ html{scroll-behavior:auto}
           <article class="cv-category"><em data-cv="past-editions-em-1">01</em><h3 data-cv="past-editions-h3-1">A Worldwide Selection</h3><p data-cv="past-editions-p-3">Hundreds of films from more than 50 countries screened in Rewa.</p></article>
           <article class="cv-category"><em data-cv="past-editions-em-2">02</em><h3 data-cv="past-editions-h3-2">Celebrated Company</h3><p data-cv="past-editions-p-4">Distinguished guests from Indian cinema and theatre on the festival stage.</p></article>
           <article class="cv-category"><em data-cv="past-editions-em-3">03</em><h3 data-cv="past-editions-h3-3">Music in the City</h3><p data-cv="past-editions-p-5">Memorable performances from celebrated bands and artists.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cv-section">
+      <div class="cv-wrap">
+        <div class="cv-section-head">
+          <div class="cv-kicker">Year by year</div>
+          <h2 class="cv-heading" data-cv="past-editions-h2-3">Editions Through the Years</h2>
+          <p class="cv-subheading" data-cv="past-editions-p-6">Photographs and notes from each edition</p>
+        </div>
+        <div class="cv-year-block" id="edition-2021">
+          <h3 class="cv-year-title" data-cv="past-editions-year-2021-title">2021</h3>
+          <p class="cv-year-copy" data-cv="past-editions-year-2021-copy">Highlights from the 2021 edition.</p>
+          <div class="cv-year-gallery" data-year="2021"></div>
+        </div>
+        <div class="cv-year-block" id="edition-2022">
+          <h3 class="cv-year-title" data-cv="past-editions-year-2022-title">2022</h3>
+          <p class="cv-year-copy" data-cv="past-editions-year-2022-copy">Highlights from the 2022 edition.</p>
+          <div class="cv-year-gallery" data-year="2022"></div>
+        </div>
+        <div class="cv-year-block" id="edition-2023">
+          <h3 class="cv-year-title" data-cv="past-editions-year-2023-title">2023</h3>
+          <p class="cv-year-copy" data-cv="past-editions-year-2023-copy">Highlights from the 2023 edition.</p>
+          <div class="cv-year-gallery" data-year="2023"></div>
+        </div>
+        <div class="cv-year-block" id="edition-2024">
+          <h3 class="cv-year-title" data-cv="past-editions-year-2024-title">2024</h3>
+          <p class="cv-year-copy" data-cv="past-editions-year-2024-copy">Highlights from the 2024 edition.</p>
+          <div class="cv-year-gallery" data-year="2024"></div>
+        </div>
+        <div class="cv-year-block" id="edition-2025">
+          <h3 class="cv-year-title" data-cv="past-editions-year-2025-title">2025</h3>
+          <p class="cv-year-copy" data-cv="past-editions-year-2025-copy">Highlights from the 2025 edition.</p>
+          <div class="cv-year-gallery" data-year="2025"></div>
+        </div>
+        <div class="cv-year-block" id="edition-2026">
+          <h3 class="cv-year-title" data-cv="past-editions-year-2026-title">2026</h3>
+          <p class="cv-year-copy" data-cv="past-editions-year-2026-copy">Highlights from the 2026 edition.</p>
+          <div class="cv-year-gallery" data-year="2026"></div>
         </div>
       </div>
     </section>
@@ -355,6 +406,39 @@ html{scroll-behavior:auto}
   }
   try{applyBranding(JSON.parse(localStorage.getItem('chitra-branding')||'null'));}catch(e){}
   fetch('/api/branding').then(function(r){return r.ok?r.json():null;}).then(applyBranding).catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  function render(gallery, list){
+    gallery.innerHTML='';
+    if(!list||!list.length){
+      var empty=document.createElement('div');
+      empty.className='cv-year-empty';
+      empty.textContent='Photos coming soon.';
+      gallery.appendChild(empty);
+      return;
+    }
+    list.forEach(function(img){
+      var fig=document.createElement('figure');
+      var pic=document.createElement('img');
+      pic.src=img.url||img.dataUrl; pic.alt=img.caption||'Chitrangan edition photo'; pic.loading='lazy';
+      fig.appendChild(pic);
+      if(img.caption){var cap=document.createElement('figcaption');cap.textContent=img.caption;fig.appendChild(cap);}
+      gallery.appendChild(fig);
+    });
+  }
+  document.querySelectorAll('.cv-year-gallery[data-year]').forEach(function(gallery){
+    var year=gallery.getAttribute('data-year');
+    var local=[];
+    try{
+      local=(JSON.parse(localStorage.getItem('chitrangan-admin-images')||'[]')||[]).filter(function(i){return String(i.year||'')===year;});
+    }catch(e){}
+    render(gallery, local);
+    fetch('/api/images?year='+encodeURIComponent(year)).then(function(r){return r.ok?r.json():null;}).then(function(list){
+      if(Array.isArray(list)) render(gallery, list);
+    }).catch(function(){});
+  });
 })();
 </script>
 </body>

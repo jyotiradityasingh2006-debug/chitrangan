@@ -1,19 +1,27 @@
 const { db, verifyToken } = require('../lib/db');
 
+function clean(doc) {
+  return {
+    id: String(doc._id),
+    name: doc.name,
+    url: doc.url,
+    publicId: doc.publicId,
+    size: doc.size,
+    year: doc.year || '',
+    caption: doc.caption || '',
+    createdAt: doc.createdAt
+  };
+}
+
 module.exports = async (req, res) => {
   const database = await db();
   const col = database.collection('images');
 
   if (req.method === 'GET') {
-    const list = await col.find({}).sort({ createdAt: -1 }).toArray();
-    return res.status(200).json(list.map(doc => ({
-      id: String(doc._id),
-      name: doc.name,
-      url: doc.url,
-      publicId: doc.publicId,
-      size: doc.size,
-      createdAt: doc.createdAt
-    })));
+    const year = req.query && req.query.year ? String(req.query.year) : '';
+    const filter = year ? { year: year } : { $or: [{ year: '' }, { year: { $exists: false } }] };
+    const list = await col.find(filter).sort({ createdAt: -1 }).toArray();
+    return res.status(200).json(list.map(clean));
   }
 
   const auth = (req.headers.authorization || '').replace(/^Bearer /, '');
@@ -27,11 +35,31 @@ module.exports = async (req, res) => {
       url: i.url,
       publicId: i.publicId || '',
       size: i.size || 0,
+      year: i.year || '',
+      caption: i.caption || '',
       createdAt: new Date()
     }));
     if (!docs.length) return res.status(400).json({ error: 'No valid images' });
     await col.insertMany(docs);
     return res.status(200).json({ added: docs.length });
+  }
+
+  if (req.method === 'PATCH' || req.method === 'PUT') {
+    const body = req.body || {};
+    if (!body.id) return res.status(400).json({ error: 'Missing id' });
+    const { ObjectId } = require('mongodb');
+    let objectId;
+    try {
+      objectId = new ObjectId(String(body.id));
+    } catch (error) {
+      return res.status(400).json({ error: 'Invalid id' });
+    }
+    const update = {};
+    if (typeof body.caption === 'string') update.caption = body.caption;
+    if (typeof body.year === 'string') update.year = body.year;
+    if (!Object.keys(update).length) return res.status(400).json({ error: 'Nothing to update' });
+    await col.updateOne({ _id: objectId }, { $set: update });
+    return res.status(200).json({ ok: true });
   }
 
   if (req.method === 'DELETE') {

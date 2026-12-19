@@ -216,6 +216,7 @@ html{scroll-behavior:auto}
 #chitrangan-v2 .cv-admin-meta b{color:var(--gold2);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
 #chitrangan-v2 .cv-admin-del{background:none;border:1px solid #6d171e;color:#e0b5b5;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;cursor:pointer;flex:0 0 auto}
 #chitrangan-v2 .cv-admin-del:hover{background:#6d171e;color:#fff}
+#chitrangan-v2 .cv-admin-caption{flex:1 1 auto;min-width:0;background:#0a0807;border:1px solid var(--line);color:var(--cream);padding:6px 8px;font:11px 'DM Sans',Arial,sans-serif}
 #chitrangan-v2 .cv-admin-empty{border:1px dashed #2a2522;padding:30px;text-align:center;color:#948875;font-size:12px;margin-top:28px}
 @media(min-width:901px){#chitrangan-v2 .cv-admin-gallery{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1200px){#chitrangan-v2 .cv-admin-gallery{grid-template-columns:repeat(4,1fr)}}
@@ -250,7 +251,7 @@ html{scroll-behavior:auto}
       <div class="cv-wrap">
         <div class="cv-section-head">
           <div class="cv-kicker">Admin</div>
-          <h2 class="cv-heading">Pictures</h2>
+          <h2 class="cv-heading">Gallery</h2>
           <p class="cv-subheading">Upload and manage the festival images</p>
         </div>
 
@@ -287,7 +288,11 @@ html{scroll-behavior:auto}
           </div>
 
           <div class="cv-admin-block">
-            <h3 class="cv-admin-title">Pictures</h3>
+            <h3 class="cv-admin-title">Gallery</h3>
+          </div>
+          <div class="cv-admin-settings">
+            <label>Edition year<select id="cv-upload-year"><option value="">General / Gallery</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></label>
+            <label>Caption (optional)<input id="cv-upload-caption" type="text" placeholder="write something about the image" autocomplete="off"></label>
           </div>
           <div class="cv-dropzone" id="cv-dropzone">
             <div class="cv-drop-icon">🖼️</div>
@@ -530,12 +535,21 @@ html{scroll-behavior:auto}
       var meta=document.createElement('div');
       meta.className='cv-admin-meta';
       var name=document.createElement('b'); name.textContent=img.name||'image';
-      var size=document.createElement('span'); size.textContent=img.size?Math.round(img.size/1024)+' KB':'';
+      var size=document.createElement('span'); size.textContent=(img.year?img.year+' · ':'')+(img.size?Math.round(img.size/1024)+' KB':'');
       var del=document.createElement('button');
       del.className='cv-admin-del'; del.textContent='Delete';
       del.addEventListener('click',function(){removeImage(img,index);});
       meta.append(name,size,del);
-      card.append(pic,meta);
+      var capRow=document.createElement('div');
+      capRow.className='cv-admin-meta';
+      var capInput=document.createElement('input');
+      capInput.type='text'; capInput.className='cv-admin-caption';
+      capInput.value=img.caption||''; capInput.placeholder='Caption';
+      var capSave=document.createElement('button');
+      capSave.className='cv-admin-del'; capSave.textContent='Save';
+      capSave.addEventListener('click',function(){saveCaption(img,capInput.value);});
+      capRow.append(capInput,capSave);
+      card.append(pic,meta,capRow);
       gallery.appendChild(card);
     });
   }
@@ -551,6 +565,21 @@ html{scroll-behavior:auto}
       try{images=JSON.parse(localStorage.getItem(IMG_KEY)||'[]')||[];}catch(e){images=[];}
     }
     render();
+  }
+
+  async function saveCaption(img, caption){
+    if(useServer){
+      try{
+        var res=await fetch(API+'/images',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id:img.id,caption:caption})});
+        if(!res.ok) throw new Error();
+        img.caption=caption;
+        alert('Caption saved.');
+      }catch(e){ alert('Could not save the caption.'); }
+    }else{
+      img.caption=caption;
+      saveLocal();
+      alert('Caption saved on this device.');
+    }
   }
 
   async function removeImage(img,index){
@@ -641,12 +670,16 @@ html{scroll-behavior:auto}
         fd.append('signature',await sha1Hex('timestamp='+ts+settings.secret));
       }
       var res=await fetch('https://api.cloudinary.com/v1_1/'+settings.cloud+'/image/upload',{method:'POST',body:fd});
-      if(!res.ok) throw new Error('Upload failed ('+res.status+')');
+      if(!res.ok){
+        var detail='';
+        try{var errBody=await res.json(); detail=(errBody.error&&errBody.error.message)||'';}catch(e){}
+        throw new Error('Upload failed ('+res.status+')'+(detail?': '+detail:''));
+      }
       var data=await res.json();
-      item={name:file.name,size:toUpload.size,url:data.secure_url.replace('/upload/','/upload/q_auto,f_auto/'),publicId:data.public_id};
+      item={name:file.name,size:toUpload.size,url:data.secure_url.replace('/upload/','/upload/q_auto,f_auto/'),publicId:data.public_id,year:document.getElementById('cv-upload-year').value,caption:document.getElementById('cv-upload-caption').value.trim()};
     }else{
       var dataUrl=await fileToDataUrl(file);
-      item={name:file.name,size:file.size,url:dataUrl,publicId:''};
+      item={name:file.name,size:file.size,url:dataUrl,publicId:'',year:document.getElementById('cv-upload-year').value,caption:document.getElementById('cv-upload-caption').value.trim()};
     }
     if(useServer){
       var saved=await fetch(API+'/images',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({images:[item]})});
@@ -673,8 +706,8 @@ html{scroll-behavior:auto}
       done++;
       progress.textContent='Uploading '+done+' / '+list.length+'…';
     }
-    if(lastError) progress.textContent=lastError;
-    progress.textContent=ok+' of '+list.length+' uploaded'+(ok<list.length?'. Some failed – check the Cloudinary settings.':'.');
+    if(ok<list.length){ progress.textContent=ok+' of '+list.length+' uploaded. '+(lastError||'Check the Cloudinary settings.'); }
+    else { progress.textContent=ok+' of '+list.length+' uploaded.'; }
     if(useServer) await loadImages(); else render();
   }
 
@@ -798,7 +831,11 @@ html{scroll-behavior:auto}
         fd.append('signature',await sha1Hex('timestamp='+ts+settings.secret));
       }
       var res=await fetch('https://api.cloudinary.com/v1_1/'+settings.cloud+'/image/upload',{method:'POST',body:fd});
-      if(!res.ok) throw new Error('Upload failed ('+res.status+')');
+      if(!res.ok){
+        var detail='';
+        try{var errBody=await res.json(); detail=(errBody.error&&errBody.error.message)||'';}catch(e){}
+        throw new Error('Upload failed ('+res.status+')'+(detail?': '+detail:''));
+      }
       var data=await res.json();
       return data.secure_url.replace('/upload/','/upload/q_auto,f_auto/');
     }

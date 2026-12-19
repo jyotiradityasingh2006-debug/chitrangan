@@ -218,7 +218,7 @@ html{scroll-behavior:auto}
     </div>
   </header>
   <main>
-<nav class="cv-page-menu" aria-label="Page menu"><div class="cv-wrap"><a href="index.html">Home</a><a href="2027.html">2027 Edition</a><a href="about.html">About</a><a href="guests.html">Guests</a><a href="music.html">Music</a><a href="past-editions.html">Past Editions</a><a href="submit-film.html">Submit Your Film</a><a href="images.html" class="active">Pictures</a><a href="schedule.html">Schedule</a><a href="contact.html">Contact</a></div></nav>
+<nav class="cv-page-menu" aria-label="Page menu"><div class="cv-wrap"><a href="index.html">Home</a><a href="2027.html">2027 Edition</a><a href="about.html">About</a><a href="guests.html">Guests</a><a href="music.html">Music</a><a href="past-editions.html">Past Editions</a><a href="submit-film.html">Submit Your Film</a><a href="images.html" class="active">Gallery</a><a href="schedule.html">Schedule</a><a href="contact.html">Contact</a></div></nav>
 
     <section class="cv-section cv-dark" id="cv-images">
       <div class="cv-wrap">
@@ -349,12 +349,13 @@ html{scroll-behavior:auto}
       var pic=document.createElement('img');
       pic.src=img.url||img.dataUrl; pic.alt='Chitrangan image'; pic.loading='lazy';
       card.append(pic);
+      if(img.caption){var cap=document.createElement('span'); cap.textContent=img.caption; card.appendChild(cap);}
       card.addEventListener('click',function(){openImage(img.url||img.dataUrl);});
       gallery.appendChild(card);
     });
   }
   function fromLocal(){
-    try{return JSON.parse(localStorage.getItem('chitrangan-admin-images')||'[]')||[];}catch(e){return [];}
+    try{return (JSON.parse(localStorage.getItem('chitrangan-admin-images')||'[]')||[]).filter(function(i){return !i.year;});}catch(e){return [];}
   }
   fetch('/api/images').then(function(r){return r.ok?r.json():Promise.reject();})
     .then(renderList)
