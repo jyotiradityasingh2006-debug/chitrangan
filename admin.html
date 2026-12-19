@@ -460,7 +460,7 @@ html{scroll-behavior:auto}
   var loginError=document.getElementById('cv-login-error');
 
   function unlock(){login.hidden=true;content.hidden=false;loadImages();loadServerSettings();loadServerBranding();}
-  unlock();
+  if(sessionStorage.getItem(AUTH_KEY)==='1') unlock();
 
   loginForm.addEventListener('submit',async function(e){
     e.preventDefault();
