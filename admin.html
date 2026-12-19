@@ -102,8 +102,8 @@ html{scroll-behavior:smooth}
 @keyframes cvFadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes cvDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #chitrangan-v2 .cv-navlinks.open{animation:cvDrop .22s ease}
-#chitrangan-v2 .cv-cta,#chitrangan-v2 .cv-ghost{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:1px solid var(--line);color:var(--gold2)!important;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;transition:transform .22s ease,box-shadow .22s ease,background .22s,color .22s,border-color .22s}
-#chitrangan-v2 .cv-cta:hover,#chitrangan-v2 .cv-ghost:hover{transform:translateY(-2px);box-shadow:0 8px 24px #00000055}
+#chitrangan-v2 .cv-cta,#chitrangan-v2 .cv-ghost{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:1px solid var(--line);background:#17110e;color:var(--gold2)!important;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;transition:transform .22s ease,box-shadow .22s ease,background .22s,color .22s,border-color .22s}
+#chitrangan-v2 .cv-cta:hover,#chitrangan-v2 .cv-ghost:hover{background:linear-gradient(145deg,#3a2a17,#241a12);border-color:var(--gold2);color:#fff6d8!important;transform:translateY(-2px);box-shadow:0 8px 24px #00000055,0 0 14px #c99a4a33}
 #chitrangan-v2 .cv-feature-card,#chitrangan-v2 .cv-category,#chitrangan-v2 .cv-person,#chitrangan-v2 .cv-music-card,#chitrangan-v2 .cv-step,#chitrangan-v2 .cv-fact,#chitrangan-v2 .cv-sched,#chitrangan-v2 .cv-panel,#chitrangan-v2 .cv-about-photo{transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
 #chitrangan-v2 .cv-feature-card:hover,#chitrangan-v2 .cv-category:hover,#chitrangan-v2 .cv-person:hover,#chitrangan-v2 .cv-music-card:hover,#chitrangan-v2 .cv-step:hover,#chitrangan-v2 .cv-fact:hover,#chitrangan-v2 .cv-sched:hover,#chitrangan-v2 .cv-panel:hover{transform:translateY(-4px);box-shadow:0 14px 34px #00000045}
 #chitrangan-v2 .cv-feature-card img,#chitrangan-v2 .cv-about-photo img{transition:transform .5s ease}
@@ -323,8 +323,8 @@ html{scroll-behavior:auto}
           <div id="cv-gallery" class="cv-admin-gallery"></div>
           <div id="cv-empty" class="cv-admin-empty">No images uploaded yet.</div>
 
-          <div style="text-align:center;margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button type="button" class="cv-ghost" id="cv-import-local">IMPORT THIS BROWSER'S IMAGES TO DATABASE</button><button type="button" class="cv-ghost" id="cv-import-file-btn">IMPORT images.json FILE</button><input type="file" id="cv-import-file-input" accept=".json,application/json" hidden><button type="button" class="cv-ghost" id="cv-export">EXPORT images.json</button><button type="button" class="cv-ghost" id="cv-clear-all">CLEAR ALL</button></div>
-          <p class="cv-note" style="text-align:center;margin-top:14px">With the database connected, images appear on every device after you log in and save. If images were uploaded earlier on this browser only, use “Import this browser's images to database”.</p>
+          <div style="text-align:center;margin-top:24px"><button type="button" class="cv-ghost" id="cv-clear-all">CLEAR ALL</button></div>
+          <p class="cv-note" style="text-align:center;margin-top:14px">With the database connected, images appear on every device after you log in and save.</p>
 
           <div class="cv-admin-block">
             <h3 class="cv-admin-title">Logo &amp; Poster</h3>
@@ -775,51 +775,6 @@ html{scroll-behavior:auto}
   document.getElementById('cv-logout').addEventListener('click',function(){
     token=''; sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(AUTH_KEY);
     content.hidden=true; login.hidden=false; passwordInput.value=''; loginError.textContent='';
-  });
-
-  document.getElementById('cv-import-local').addEventListener('click',async function(){
-    if(!token){ alert('Log in first so the images can be saved to the database.'); return; }
-    var local=[];
-    try{local=JSON.parse(localStorage.getItem(IMG_KEY)||'[]')||[];}catch(e){local=[];}
-    if(!local.length){ alert('No browser-saved images found on this device.'); return; }
-    if(!confirm('Import '+local.length+' image(s) from this browser into the database?')) return;
-    await importImageList(local);
-  });
-
-  /* Import into the database - whether the source is this browser's old cache
-     or an exported images.json from another device. */
-  async function importImageList(list){
-    if(!requireServer()) return;
-    if(!Array.isArray(list)||!list.length){ alert('No images found in that file.'); return; }
-    var added=0, failed=0;
-    for(var i=0;i<list.length;i++){
-      var img=list[i];
-      if(!img||!img.url) continue;
-      try{
-        var res=await fetch(API+'/images',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({images:[{name:img.name||'image',url:img.url,publicId:img.publicId||'',size:img.size||0,year:img.year||'',place:img.place||'',caption:img.caption||'',priority:(Number.isFinite(Number(img.priority))?Number(img.priority):100)}]})});
-        if(res.ok) added++; else failed++;
-      }catch(e){ failed++; }
-    }
-    await loadImages();
-    alert('Import done. Added: '+added+(failed?(', failed: '+failed):''));
-  }
-  var importFileInput=document.getElementById('cv-import-file-input');
-  document.getElementById('cv-import-file-btn').addEventListener('click',function(){importFileInput.click();});
-  importFileInput.addEventListener('change',async function(){
-    var f=importFileInput.files[0];
-    if(!f) return;
-    try{ await importImageList(JSON.parse(await f.text())); }
-    catch(e){ alert('Could not read that JSON file.'); }
-    importFileInput.value='';
-  });
-
-  document.getElementById('cv-export').addEventListener('click',function(){
-    var out=images.map(function(i){return {name:i.name,url:i.url,publicId:i.publicId,size:i.size||0,year:i.year||'',place:i.place||'',caption:i.caption||'',priority:(typeof i.priority==='number'?i.priority:100),createdAt:i.createdAt};});
-    var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob); a.download='images.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
   });
 
   var PAGES=['index.html','2027.html','about.html','guests.html','music.html','past-editions.html','films.html','schedule.html','contact.html','submit-film.html','images.html'];
