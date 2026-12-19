@@ -2,7 +2,7 @@ const { db } = require('../lib/db');
 
 module.exports = async (req, res) => {
   const info = {
-    hasMongoUri: !!process.env.MONGODB_URI,
+    hasMongoUri: !!(process.env.MONGODB_URI || process.env.CHITRANGAN_PROJECT_MONGODB_URI),
     hasAdminPassword: !!process.env.ADMIN_PASSWORD,
     hasTokenSecret: !!process.env.TOKEN_SECRET,
     db: 'unknown'
