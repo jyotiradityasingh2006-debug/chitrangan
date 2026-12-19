@@ -383,15 +383,16 @@ html{scroll-behavior:auto}
       if(typeof v==='string'&&v!=='') el.textContent=v;
     });
   }
-  try{apply(JSON.parse(localStorage.getItem('chitra-content-'+page)||'null'));}catch(e){}
-  fetch('/api/content?page='+encodeURIComponent(page)).then(function(r){return r.ok?r.json():null;}).then(apply).catch(function(){});
+  var contentKey='chitra-content-'+page;
+  try{apply(JSON.parse(localStorage.getItem(contentKey)||'null'));}catch(e){}
+  fetch('/api/content?page='+encodeURIComponent(page),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(values){apply(values);try{localStorage.setItem(contentKey,JSON.stringify(values||{}));}catch(e){}}).catch(function(){});
   function applyBranding(b){
     if(!b) return;
     if(b.logoUrl) document.querySelectorAll('.cv-brandmark img').forEach(function(i){i.src=b.logoUrl;});
     if(b.posterUrl){ var hero=document.querySelector('.cv-hero img'); if(hero) hero.src=b.posterUrl; }
   }
   try{applyBranding(JSON.parse(localStorage.getItem('chitra-branding')||'null'));}catch(e){}
-  fetch('/api/branding').then(function(r){return r.ok?r.json():null;}).then(applyBranding).catch(function(){});
+  fetch('/api/branding',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(b){applyBranding(b);try{localStorage.setItem('chitra-branding',JSON.stringify(b||{}));}catch(e){}}).catch(function(){});
 })();
 </script>
 <script>
@@ -414,16 +415,36 @@ html{scroll-behavior:auto}
       gallery.appendChild(fig);
     });
   }
+  /* Server data wins. localStorage is only a first-paint cache; images.json is
+     the shared fallback so every device shows the same edition photos. */
+  var shared=null;
+  function sharedFor(year){
+    if(!shared) shared=fetch('images.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});
+    return shared.then(function(list){return (list||[]).filter(function(i){return String(i.year||'')===year;});});
+  }
   document.querySelectorAll('.cv-year-gallery[data-year]').forEach(function(gallery){
     var year=gallery.getAttribute('data-year');
-    var local=[];
-    try{
-      local=(JSON.parse(localStorage.getItem('chitrangan-admin-images')||'[]')||[]).filter(function(i){return String(i.year||'')===year;});
-    }catch(e){}
-    render(gallery, local);
-    fetch('/api/images?year='+encodeURIComponent(year)).then(function(r){return r.ok?r.json():null;}).then(function(list){
-      if(Array.isArray(list)) render(gallery, list);
-    }).catch(function(){});
+    var key='chitra-cache-images-year-'+year;
+    var cached=null;
+    try{cached=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
+    if(!cached){
+      try{cached=(JSON.parse(localStorage.getItem('chitrangan-admin-images')||'[]')||[]).filter(function(i){return String(i.year||'')===year;});}catch(e){}
+    }
+    if(cached) render(gallery, cached);
+    function useShared(){
+      sharedFor(year).then(function(list){
+        render(gallery,list);
+        try{localStorage.setItem(key,JSON.stringify(list));}catch(e){}
+      });
+    }
+    fetch('/api/images?year='+encodeURIComponent(year),{cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(list){
+      if(!Array.isArray(list)||!list.length) return useShared();
+      render(gallery,list);
+      try{localStorage.setItem(key,JSON.stringify(list));}catch(e){}
+    }).catch(useShared);
   });
 })();
 </script>

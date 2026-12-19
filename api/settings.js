@@ -1,6 +1,7 @@
 const { db, verifyToken } = require('../lib/db');
+const { wrap } = require('../lib/http');
 
-module.exports = async (req, res) => {
+module.exports = wrap(async (req, res) => {
   const auth = (req.headers.authorization || '').replace(/^Bearer /, '');
   if (!verifyToken(auth)) return res.status(401).json({ error: 'Not logged in' });
 
@@ -24,4 +25,4 @@ module.exports = async (req, res) => {
   }
 
   res.status(405).json({ error: 'Method not allowed' });
-};
+});

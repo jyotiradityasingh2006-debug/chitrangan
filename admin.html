@@ -277,6 +277,10 @@ html{scroll-behavior:auto}
         </div>
 
         <div id="cv-admin-content" hidden>
+          <div style="margin-bottom:18px;padding:10px 12px;border:1px solid rgba(201,154,74,.25);background:#100d0b;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <p id="cv-auth-note" class="cv-note" style="margin:0"></p>
+            <button type="button" class="cv-ghost" id="cv-logout" style="padding:8px 14px;font-size:10px">Log out</button>
+          </div>
           <div style="margin-bottom:26px">
             <h3 class="cv-admin-title">Pages</h3>
             <p class="cv-note">Edit the text of any page. Pick a page, press Load, change the fields, then Save page.</p>
@@ -319,8 +323,8 @@ html{scroll-behavior:auto}
           <div id="cv-gallery" class="cv-admin-gallery"></div>
           <div id="cv-empty" class="cv-admin-empty">No images uploaded yet.</div>
 
-          <div style="text-align:center;margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button type="button" class="cv-ghost" id="cv-export">EXPORT images.json</button><button type="button" class="cv-ghost" id="cv-clear-all">CLEAR ALL</button></div>
-          <p class="cv-note" style="text-align:center;margin-top:14px">With the database connected, images appear on the Pictures page instantly. Export is only needed on static hosting.</p>
+          <div style="text-align:center;margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button type="button" class="cv-ghost" id="cv-import-local">IMPORT THIS BROWSER'S IMAGES TO DATABASE</button><button type="button" class="cv-ghost" id="cv-import-file-btn">IMPORT images.json FILE</button><input type="file" id="cv-import-file-input" accept=".json,application/json" hidden><button type="button" class="cv-ghost" id="cv-export">EXPORT images.json</button><button type="button" class="cv-ghost" id="cv-clear-all">CLEAR ALL</button></div>
+          <p class="cv-note" style="text-align:center;margin-top:14px">With the database connected, images appear on every device after you log in and save. If images were uploaded earlier on this browser only, use “Import this browser's images to database”.</p>
 
           <div class="cv-admin-block">
             <h3 class="cv-admin-title">Logo &amp; Poster</h3>
@@ -443,8 +447,6 @@ html{scroll-behavior:auto}
 <script>
 (function(){
   var API='/api';
-  var DEFAULT_PASSWORD='chitrangan2027';
-  var LOCAL_PASSWORD_KEY='chitra-admin-password';
   var IMG_KEY='chitrangan-admin-images';
   var SET_KEY='chitrangan-admin-cloudinary';
   var TOKEN_KEY='chitra-admin-token';
@@ -459,8 +461,24 @@ html{scroll-behavior:auto}
   var passwordInput=document.getElementById('cv-password');
   var loginError=document.getElementById('cv-login-error');
 
-  function unlock(){login.hidden=true;content.hidden=false;loadImages();loadServerSettings();loadServerBranding();}
-  if(sessionStorage.getItem(AUTH_KEY)==='1') unlock();
+  var authNote=null;
+  function updateAuthNote(){
+    if(!authNote) authNote=document.getElementById('cv-auth-note');
+    if(!authNote) return;
+    if(!useServer){ authNote.textContent='DATABASE OFFLINE — showing a cached copy only. Saving is blocked until the connection is restored.'; authNote.style.color='#e08a8a'; }
+    else if(token){ authNote.textContent='Connected — changes save to the database and appear on every device.'; authNote.style.color='#8fbf8f'; }
+    else { authNote.textContent='Connected. Log in to save changes for every device.'; authNote.style.color='#e0b36a'; }
+  }
+  /* Shared data must never be saved into one browser's localStorage: that is
+     exactly why uploads showed on the laptop but not on the phone. */
+  function requireServer(){
+    if(useServer && token) return true;
+    alert(useServer ? 'Please log in with the admin password before saving.' : 'Cannot reach the database. Check the connection and log in again.');
+    return false;
+  }
+  function unlock(){login.hidden=true;content.hidden=false;loadImages();loadServerSettings();loadServerBranding();updateAuthNote();}
+  if(sessionStorage.getItem(AUTH_KEY)==='1' && token) { unlock(); }
+  else { sessionStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(TOKEN_KEY); token=''; }
 
   loginForm.addEventListener('submit',async function(e){
     e.preventDefault();
@@ -470,6 +488,7 @@ html{scroll-behavior:auto}
       if(res.ok){
         var data=await res.json();
         token=data.token||'';
+        useServer=true;
         sessionStorage.setItem(TOKEN_KEY,token);
         sessionStorage.setItem(AUTH_KEY,'1');
         loginError.textContent='';
@@ -483,16 +502,8 @@ html{scroll-behavior:auto}
       }
       throw new Error('API error');
     }catch(err){
-      var local=localStorage.getItem(LOCAL_PASSWORD_KEY)||DEFAULT_PASSWORD;
-      if(pw===local){
-        token='';
-        sessionStorage.setItem(AUTH_KEY,'1');
-        loginError.textContent='';
-        unlock();
-      }else{
-        loginError.textContent='Wrong password.';
-        passwordInput.value='';
-      }
+      loginError.textContent='Cannot reach the database. Check the connection and try again.';
+      passwordInput.value='';
     }
   });
 
@@ -510,7 +521,7 @@ html{scroll-behavior:auto}
   async function loadServerSettings(){
     if(!token) return;
     try{
-      var res=await fetch(API+'/settings',{headers:{'Authorization':'Bearer '+token}});
+      var res=await fetch(API+'/settings',{cache:'no-store',headers:{'Authorization':'Bearer '+token}});
       if(!res.ok) return;
       var s=await res.json();
       settings=Object.assign({cloud:'',preset:'',key:'',secret:''},s);
@@ -521,18 +532,15 @@ html{scroll-behavior:auto}
     }catch(e){}
   }
   document.getElementById('cv-save-settings').addEventListener('click',async function(){
+    if(!requireServer()) return;
     settings={cloud:cloudInput.value.trim(),preset:presetInput.value.trim(),key:keyInput.value.trim(),secret:secretInput.value.trim()};
-    localStorage.setItem(SET_KEY,JSON.stringify(settings));
-    if(token){
-      try{
-        var res=await fetch(API+'/settings',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(settings)});
-        if(!res.ok) throw new Error();
-        alert('Cloudinary settings saved to the database.');
-      }catch(e){
-        alert('Could not save to the database. Saved on this device only.');
-      }
-    }else{
-      alert('Cloudinary settings saved on this device.');
+    try{
+      var res=await fetch(API+'/settings',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(settings)});
+      if(!res.ok) throw new Error();
+      localStorage.setItem(SET_KEY,JSON.stringify(settings));
+      alert('Cloudinary settings saved to the database.');
+    }catch(e){
+      alert('Could not save settings to the database.');
     }
   });
 
@@ -542,11 +550,6 @@ html{scroll-behavior:auto}
   var empty=document.getElementById('cv-empty');
   var progress=document.getElementById('cv-progress');
   var images=[];
-
-  function saveLocal(){
-    try{localStorage.setItem(IMG_KEY,JSON.stringify(images));}
-    catch(e){alert('Browser storage is full. Export and remove some images.');}
-  }
 
   function render(){
     gallery.innerHTML='';
@@ -583,47 +586,43 @@ html{scroll-behavior:auto}
 
   async function loadImages(){
     try{
-      var res=await fetch(API+'/images');
+      var res=await fetch(API+'/images?all=1',{cache:'no-store'});
       if(!res.ok) throw new Error('API unavailable');
       images=await res.json();
       useServer=true;
+      try{localStorage.setItem(IMG_KEY,JSON.stringify(images));}catch(e){}
     }catch(err){
       useServer=false;
       try{images=JSON.parse(localStorage.getItem(IMG_KEY)||'[]')||[];}catch(e){images=[];}
     }
     render();
+    updateAuthNote();
   }
 
   async function saveImageFields(img, caption, priority){
+    if(!requireServer()) return;
     priority=Number(priority)||100;
-    if(useServer){
-      try{
-        var res=await fetch(API+'/images',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id:img.id,caption:caption,priority:priority})});
-        if(!res.ok) throw new Error();
-        img.caption=caption; img.priority=priority;
-        alert('Image saved.');
-      }catch(e){ alert('Could not save the image.'); }
-    }else{
+    try{
+      var res=await fetch(API+'/images',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id:img.id,caption:caption,priority:priority})});
+      if(res.status===401){ alert('Session expired. Please log in again.'); return; }
+      if(!res.ok) throw new Error();
       img.caption=caption; img.priority=priority;
-      saveLocal();
-      alert('Image saved on this device.');
+      alert('Image saved to the database.');
+    }catch(e){
+      alert('Could not save the image to the database. Nothing was changed on this device.');
     }
   }
 
   async function removeImage(img,index){
+    if(!requireServer()) return;
     if(!confirm('Delete this image?')) return;
-    if(useServer){
-      try{
-        var res=await fetch(API+'/images?id='+encodeURIComponent(img.id),{method:'DELETE',headers:{'Authorization':'Bearer '+token}});
-        if(!res.ok) throw new Error('delete failed');
-        await loadImages();
-      }catch(err){
-        alert('Could not delete the image from the server.');
-      }
-    }else{
-      images.splice(index,1);
-      saveLocal();
-      render();
+    try{
+      var res=await fetch(API+'/images?id='+encodeURIComponent(img.id),{method:'DELETE',headers:{'Authorization':'Bearer '+token}});
+      if(res.status===401){ alert('Session expired. Please log in again.'); return; }
+      if(!res.ok) throw new Error('delete failed');
+      await loadImages();
+    }catch(err){
+      alert('Could not delete the image from the server.');
     }
   }
 
@@ -720,17 +719,19 @@ html{scroll-behavior:auto}
       var dataUrl=await fileToDataUrl(file);
       item=Object.assign({name:file.name,size:file.size,url:dataUrl,publicId:''},uploadMeta());
     }
-    if(useServer){
-      var saved=await fetch(API+'/images',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({images:[item]})});
-      if(!saved.ok) throw new Error('Could not save image to the database');
-    }else{
-      images.push(item);
-      saveLocal();
+    if(!useServer || !token) throw new Error('Not connected to the database — upload cancelled');
+    var saved=await fetch(API+'/images',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({images:[item]})});
+    if(saved.status===401) throw new Error('Session expired. Please log in again.');
+    if(!saved.ok){
+      var errText='Could not save image to the database';
+      try{ var ej=await saved.json(); if(ej && ej.error) errText=ej.error; }catch(e){}
+      throw new Error(errText);
     }
     return true;
   }
 
   async function addFiles(files){
+    if(!requireServer()) return;
     if(USE_CLOUDINARY&&(!settings.cloud||(!settings.preset&&!(settings.key&&settings.secret)))){
       alert('Set the Cloudinary cloud name and an upload preset (or API key and secret) first.');
       return;
@@ -747,7 +748,7 @@ html{scroll-behavior:auto}
     }
     if(ok<list.length){ progress.textContent=ok+' of '+list.length+' uploaded. '+(lastError||'Check the Cloudinary settings.'); }
     else { progress.textContent=ok+' of '+list.length+' uploaded.'; }
-    if(useServer) await loadImages(); else render();
+    await loadImages();
   }
 
   document.getElementById('cv-browse').addEventListener('click',function(){input.click();});
@@ -757,20 +758,63 @@ html{scroll-behavior:auto}
   dropzone.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files);});
 
   document.getElementById('cv-clear-all').addEventListener('click',async function(){
+    if(!requireServer()) return;
     if(!images.length) return;
     if(!confirm('Remove all uploaded images?')) return;
-    if(useServer){
-      for(var i=0;i<images.length;i++){
-        await fetch(API+'/images?id='+encodeURIComponent(images[i].id),{method:'DELETE',headers:{'Authorization':'Bearer '+token}});
-      }
-      await loadImages();
-    }else{
-      images=[]; saveLocal(); render();
+    var failed=0;
+    for(var i=0;i<images.length;i++){
+      try{
+        var r=await fetch(API+'/images?id='+encodeURIComponent(images[i].id),{method:'DELETE',headers:{'Authorization':'Bearer '+token}});
+        if(!r.ok) failed++;
+      }catch(e){ failed++; }
     }
+    await loadImages();
+    if(failed) alert(failed+' image(s) could not be deleted from the server.');
+  });
+
+  document.getElementById('cv-logout').addEventListener('click',function(){
+    token=''; sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(AUTH_KEY);
+    content.hidden=true; login.hidden=false; passwordInput.value=''; loginError.textContent='';
+  });
+
+  document.getElementById('cv-import-local').addEventListener('click',async function(){
+    if(!token){ alert('Log in first so the images can be saved to the database.'); return; }
+    var local=[];
+    try{local=JSON.parse(localStorage.getItem(IMG_KEY)||'[]')||[];}catch(e){local=[];}
+    if(!local.length){ alert('No browser-saved images found on this device.'); return; }
+    if(!confirm('Import '+local.length+' image(s) from this browser into the database?')) return;
+    await importImageList(local);
+  });
+
+  /* Import into the database - whether the source is this browser's old cache
+     or an exported images.json from another device. */
+  async function importImageList(list){
+    if(!requireServer()) return;
+    if(!Array.isArray(list)||!list.length){ alert('No images found in that file.'); return; }
+    var added=0, failed=0;
+    for(var i=0;i<list.length;i++){
+      var img=list[i];
+      if(!img||!img.url) continue;
+      try{
+        var res=await fetch(API+'/images',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({images:[{name:img.name||'image',url:img.url,publicId:img.publicId||'',size:img.size||0,year:img.year||'',place:img.place||'',caption:img.caption||'',priority:(Number.isFinite(Number(img.priority))?Number(img.priority):100)}]})});
+        if(res.ok) added++; else failed++;
+      }catch(e){ failed++; }
+    }
+    await loadImages();
+    alert('Import done. Added: '+added+(failed?(', failed: '+failed):''));
+  }
+  var importFileInput=document.getElementById('cv-import-file-input');
+  document.getElementById('cv-import-file-btn').addEventListener('click',function(){importFileInput.click();});
+  importFileInput.addEventListener('change',async function(){
+    var f=importFileInput.files[0];
+    if(!f) return;
+    try{ await importImageList(JSON.parse(await f.text())); }
+    catch(e){ alert('Could not read that JSON file.'); }
+    importFileInput.value='';
   });
 
   document.getElementById('cv-export').addEventListener('click',function(){
-    var out=images.map(function(i){return {name:i.name,url:i.url,publicId:i.publicId};});
+    var out=images.map(function(i){return {name:i.name,url:i.url,publicId:i.publicId,size:i.size||0,year:i.year||'',place:i.place||'',caption:i.caption||'',priority:(typeof i.priority==='number'?i.priority:100),createdAt:i.createdAt};});
     var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download='images.json';
@@ -796,7 +840,7 @@ html{scroll-behavior:auto}
       if(local) overrides=local;
     }catch(e){}
     try{
-      var res=await fetch(API+'/content?page='+encodeURIComponent(page));
+      var res=await fetch(API+'/content?page='+encodeURIComponent(page),{cache:'no-store'});
       if(res.ok) overrides=Object.assign(overrides,await res.json());
     }catch(e){}
     fieldsEl.innerHTML='';
@@ -818,20 +862,17 @@ html{scroll-behavior:auto}
   document.getElementById('cv-load-page').addEventListener('click',loadFields);
   pageSelect.addEventListener('change',loadFields);
   document.getElementById('cv-save-page').addEventListener('click',async function(){
+    if(!requireServer()) return;
     var page=pageSelect.value;
     var values={};
     fieldsEl.querySelectorAll('input[data-key]').forEach(function(i){values[i.getAttribute('data-key')]=i.value;});
-    localStorage.setItem('chitra-content-'+page,JSON.stringify(values));
-    if(token){
-      try{
-        var res=await fetch(API+'/content',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({page:page,values:values})});
-        if(!res.ok) throw new Error();
-        alert('Page saved to the database.');
-      }catch(e){
-        alert('Could not save to the database. Saved on this device only.');
-      }
-    }else{
-      alert('Page saved on this device.');
+    try{
+      var res=await fetch(API+'/content',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({page:page,values:values})});
+      if(!res.ok) throw new Error();
+      localStorage.setItem('chitra-content-'+page,JSON.stringify(values));
+      alert('Page saved to the database.');
+    }catch(e){
+      alert('Could not save the page to the database. Nothing was changed on this device.');
     }
   });
   loadFields();
@@ -848,7 +889,7 @@ html{scroll-behavior:auto}
   }
   async function loadServerBranding(){
     try{
-      var res=await fetch(API+'/branding');
+      var res=await fetch(API+'/branding',{cache:'no-store'});
       if(!res.ok) return;
       branding=Object.assign(branding,await res.json());
       renderBranding();
@@ -888,18 +929,15 @@ html{scroll-behavior:auto}
       alert(err&&err.message?err.message:'Upload failed');
       return;
     }
-    localStorage.setItem('chitra-branding',JSON.stringify(branding));
-    renderBranding();
-    logoInput.value=''; posterInput.value='';
-    if(token){
-      try{
-        var res=await fetch(API+'/branding',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(branding)});
-        if(!res.ok) throw new Error();
-        alert('Branding saved to the database.');
-      }catch(e){alert('Could not save to the database. Saved on this device only.');}
-    }else{
-      alert('Branding saved on this device.');
-    }
+    if(!requireServer()) return;
+    try{
+      var res=await fetch(API+'/branding',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(branding)});
+      if(!res.ok) throw new Error();
+      localStorage.setItem('chitra-branding',JSON.stringify(branding));
+      renderBranding();
+      logoInput.value=''; posterInput.value='';
+      alert('Branding saved to the database.');
+    }catch(e){alert('Could not save branding to the database. Nothing was changed on this device.');}
   });
   renderBranding();
 
@@ -924,7 +962,7 @@ html{scroll-behavior:auto}
       if(local[name]) items=local[name];
     }catch(e){}
     try{
-      var res=await fetch(API+'/lists?name='+encodeURIComponent(name));
+      var res=await fetch(API+'/lists?name='+encodeURIComponent(name),{cache:'no-store'});
       if(res.ok){ var doc=await res.json(); if(doc.items&&doc.items.length) items=doc.items; }
     }catch(e){}
     listItemsEl.innerHTML='';
@@ -947,16 +985,13 @@ html{scroll-behavior:auto}
         if(fileInput.files[0]) photo=await uploadFile(fileInput.files[0]);
         items.push({title:get('title'),subtitle:get('subtitle'),text:get('text'),photo:photo});
       }
+      if(!requireServer()) return;
+      var res=await fetch(API+'/lists',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({name:name,items:items})});
+      if(!res.ok) throw new Error();
       var all=JSON.parse(localStorage.getItem('chitra-lists')||'{}');
       all[name]=items;
       localStorage.setItem('chitra-lists',JSON.stringify(all));
-      if(token){
-        var res=await fetch(API+'/lists',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({name:name,items:items})});
-        if(!res.ok) throw new Error();
-        alert('List saved to the database.');
-      }else{
-        alert('List saved on this device.');
-      }
+      alert('List saved to the database.');
     }catch(err){
       alert(err&&err.message?err.message:'Could not save the list.');
     }
@@ -969,24 +1004,18 @@ html{scroll-behavior:auto}
     var again=document.getElementById('cv-pass-confirm');
     if(!next.value||next.value.length<4){alert('New password must be at least 4 characters.');return;}
     if(next.value!==again.value){alert('New passwords do not match.');return;}
-    if(token){
-      try{
-        var res=await fetch(API+'/password',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({current:current.value,next:next.value})});
-        if(!res.ok){
-          var err=await res.json().catch(function(){return {};});
-          alert(err.error||'Could not change the password.');
-          return;
-        }
-        alert('Password changed.');
-      }catch(e){
-        alert('Could not reach the server.');
+    if(!requireServer()) return;
+    try{
+      var res=await fetch(API+'/password',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({current:current.value,next:next.value})});
+      if(!res.ok){
+        var err=await res.json().catch(function(){return {};});
+        alert(err.error||'Could not change the password.');
         return;
       }
-    }else{
-      var local=localStorage.getItem(LOCAL_PASSWORD_KEY)||DEFAULT_PASSWORD;
-      if(current.value!==local){alert('Current password is incorrect.');return;}
-      localStorage.setItem(LOCAL_PASSWORD_KEY,next.value);
-      alert('Password changed (this browser only).');
+      alert('Password changed. The new password works on every device.');
+    }catch(e){
+      alert('Could not reach the server.');
+      return;
     }
     current.value=''; next.value=''; again.value='';
   });

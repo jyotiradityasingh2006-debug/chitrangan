@@ -3,3 +3,4 @@ node_modules/
 .env.*
 !.env.example
 cloudinary-config.js
+env-variables.html

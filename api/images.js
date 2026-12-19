@@ -1,4 +1,5 @@
 const { db, verifyToken } = require('../lib/db');
+const { wrap } = require('../lib/http');
 
 function clean(doc) {
   return {
@@ -15,15 +16,18 @@ function clean(doc) {
   };
 }
 
-module.exports = async (req, res) => {
+module.exports = wrap(async (req, res) => {
   const database = await db();
   const col = database.collection('images');
 
   if (req.method === 'GET') {
     const year = req.query && req.query.year ? String(req.query.year) : '';
     const place = req.query && req.query.place ? String(req.query.place) : '';
-    let filter;
-    if (year) {
+    const all = req.query && (req.query.all === '1' || req.query.all === 'true');
+    let filter = {};
+    if (all) {
+      filter = {};
+    } else if (year) {
       filter = { year: year };
     } else if (place && place !== 'gallery') {
       filter = { place: place };
@@ -96,4 +100,4 @@ module.exports = async (req, res) => {
   }
 
   res.status(405).json({ error: 'Method not allowed' });
-};
+});

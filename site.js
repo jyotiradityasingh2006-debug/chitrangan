@@ -1,14 +1,32 @@
 (function () {
+  'use strict';
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function localImages() {
-    try { return JSON.parse(localStorage.getItem('chitrangan-admin-images') || '[]') || []; } catch (e) { return []; }
+
+  /* localStorage is a CACHE for a faster first paint - never the source of truth.
+     Shared data comes from the API; images.json is a shared static fallback so every
+     browser/device shows the same photos even if the database API is unavailable. */
+  var CACHE = 'chitra-cache-';
+  var LEGACY_IMAGES = 'chitrangan-admin-images';
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
   }
-  function localLists() {
-    try { return JSON.parse(localStorage.getItem('chitra-lists') || '{}') || {}; } catch (e) { return {}; }
+  function readCache(key) {
+    try { return JSON.parse(localStorage.getItem(CACHE + key) || 'null'); } catch (e) { return null; }
+  }
+  function writeCache(key, value) {
+    try { localStorage.setItem(CACHE + key, JSON.stringify(value)); } catch (e) { /* cache is optional */ }
+  }
+  function legacyImages() {
+    try { return JSON.parse(localStorage.getItem(LEGACY_IMAGES) || '[]') || []; } catch (e) { return []; }
   }
 
   var style = document.createElement('style');
@@ -21,8 +39,16 @@
   ].join('');
   document.head.appendChild(style);
 
+  var sharedImages = null;
+  function loadSharedImages() {
+    if (sharedImages) return sharedImages;
+    sharedImages = getJSON('images.json').catch(function () { return []; });
+    return sharedImages;
+  }
+
   document.querySelectorAll('[data-place]').forEach(function (strip) {
     var place = strip.getAttribute('data-place');
+    var cacheKey = 'images-place-' + place;
     function render(list) {
       strip.innerHTML = '';
       (list || []).forEach(function (img) {
@@ -40,11 +66,29 @@
         strip.appendChild(fig);
       });
     }
-    render(localImages().filter(function (i) { return (i.place || '') === place; }));
-    fetch('/api/images?place=' + encodeURIComponent(place))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (list) { if (Array.isArray(list)) render(list); })
-      .catch(function () {});
+    function fromShared(list) {
+      return (list || []).filter(function (img) { return (img.place || '') === place; });
+    }
+    function useShared() {
+      loadSharedImages().then(function (list) {
+        var picked = fromShared(list);
+        render(picked);
+        writeCache(cacheKey, picked);
+      });
+    }
+
+    var cached = readCache(cacheKey);
+    if (!cached) cached = legacyImages().filter(function (img) { return (img.place || '') === place; });
+    if (cached) render(cached);
+
+    getJSON('/api/images?place=' + encodeURIComponent(place))
+      .then(function (list) {
+        if (!Array.isArray(list)) return useShared();
+        if (!list.length) return useShared(); /* shared fallback may have the photos */
+        render(list);
+        writeCache(cacheKey, list);
+      })
+      .catch(useShared);
   });
 
   function guestCard(item) {
@@ -64,17 +108,22 @@
 
   document.querySelectorAll('[data-list]').forEach(function (container) {
     var name = container.getAttribute('data-list');
+    var cacheKey = 'list-' + name;
     function render(items) {
       if (!items || !items.length) return;
       container.innerHTML = items.map(function (item, i) {
         return name === 'guests' ? guestCard(item) : featureCard(item, i);
       }).join('');
     }
-    var local = localLists()[name];
-    if (local) render(local);
-    fetch('/api/lists?name=' + encodeURIComponent(name))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (doc) { if (doc && doc.items && doc.items.length) render(doc.items); })
-      .catch(function () {});
+    var cached = readCache(cacheKey);
+    if (cached && cached.length) render(cached);
+    getJSON('/api/lists?name=' + encodeURIComponent(name))
+      .then(function (doc) {
+        if (doc && Array.isArray(doc.items) && doc.items.length) {
+          render(doc.items);
+          writeCache(cacheKey, doc.items);
+        }
+      })
+      .catch(function () { /* cached copy stays visible */ });
   });
 })();

@@ -1,6 +1,7 @@
 const { db, verifyToken } = require('../lib/db');
+const { wrap } = require('../lib/http');
 
-module.exports = async (req, res) => {
+module.exports = wrap(async (req, res) => {
   const database = await db();
   const col = database.collection('content');
 
@@ -24,4 +25,4 @@ module.exports = async (req, res) => {
   }
 
   res.status(405).json({ error: 'Method not allowed' });
-};
+});

@@ -1,6 +1,7 @@
 const { db } = require('../lib/db');
+const { wrap } = require('../lib/http');
 
-module.exports = async (req, res) => {
+module.exports = wrap(async (req, res) => {
   const info = {
     hasMongoUri: !!(process.env.MONGODB_URI || process.env.CHITRANGAN_PROJECT_MONGODB_URI),
     hasAdminPassword: !!process.env.ADMIN_PASSWORD,
@@ -16,4 +17,4 @@ module.exports = async (req, res) => {
     info.error = error.message;
   }
   res.status(200).json(info);
-};
+});
