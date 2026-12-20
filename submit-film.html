@@ -144,6 +144,10 @@ html{scroll-behavior:auto}
 #chitrangan-v2 .cv-partner img{max-height:64px;max-width:100%;object-fit:contain}
 #chitrangan-v2 .cv-partner-name{font:700 11px 'DM Sans',Arial,sans-serif;color:#1a1a1a;letter-spacing:1.5px;text-transform:uppercase;text-align:center}
 @media(max-width:600px){#chitrangan-v2 .cv-partner-grid{grid-template-columns:1fr}}
+#chitrangan-v2 .cv-submit-buttons{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px 34px;margin-top:30px}
+#chitrangan-v2 .cv-submit-buttons a{display:inline-flex;align-items:center;justify-content:center;transition:transform .22s ease,opacity .22s ease}
+#chitrangan-v2 .cv-submit-buttons a:hover{transform:translateY(-3px);opacity:.92}
+#chitrangan-v2 .cv-submit-buttons img{display:block;width:auto;height:auto;max-width:100%;max-height:104px;object-fit:contain}
 /* --- large screens (tablet landscape, laptop, desktop) --- */
 @media(min-width:901px){
   #chitrangan-v2 .cv-brandmark{width:48px;height:48px}
@@ -220,28 +224,11 @@ html{scroll-behavior:auto}
           <h2 class="cv-heading" data-cv="submit-film-h2-1">Submit Your Film</h2>
           <p class="cv-subheading" data-cv="submit-film-p-1">Choose a platform below to submit your film to Chitrangan</p>
         </div>
-        <div class="cv-partner-grid">
-          <a class="cv-partner" href="https://filmfreeway.com/ChitranganInternationalFilmandTheatreFestival" target="_blank" rel="noopener" aria-label="Submit via FilmFreeway">
-            <img src="filmfreeway-logo.jpg" alt="FilmFreeway logo">
-            <span class="cv-partner-name" data-cv="submit-film-span-4">FilmFreeway</span>
-          </a>
-          <!-- Replace href="#" with the ClickForFestivals submission page URL -->
-          <a class="cv-partner" href="#" target="_blank" rel="noopener" aria-label="Submit via ClickForFestivals">
-            <img src="clickforfestivals-logo.jpg" alt="ClickForFestivals logo">
-            <span class="cv-partner-name" data-cv="submit-film-span-5">ClickForFestivals</span>
-          </a>
-          <!-- Replace href="#" with the Festhome submission page URL -->
-          <a class="cv-partner" href="#" target="_blank" rel="noopener" aria-label="Submit via Festhome">
-            <img src="festhome-logo.jpg" alt="Festhome logo">
-            <span class="cv-partner-name" data-cv="submit-film-span-6">Festhome</span>
-          </a>
-          <!-- Replace href="#" with the WFCN submission page URL -->
-          <a class="cv-partner" href="#" target="_blank" rel="noopener" aria-label="Submit via WFCN">
-            <img src="wfcn-logo.jpg" alt="WFCN logo">
-            <span class="cv-partner-name" data-cv="submit-film-span-7">WFCN</span>
-          </a>
+        <div class="cv-submit-buttons">
+          <a href="https://filmfreeway.com/festivals/59440?utm_campaign=Chitrangan+International+Film+%26+Theatre+Festival&utm_medium=External&utm_source=Submission+Button" target="_blank" rel="noopener" title="Click to submit on FilmFreeway"><img src="https://public-assets.filmfreeway.com/submission_buttons/v2/med_submission_btn@2x-sky-gradient.png" title="Click to submit on FilmFreeway" width="263" height="102" alt="Submit your film on FilmFreeway"></a>
+          <a href="https://festhome.com/f/9953" target="_blank" rel="noopener" aria-label="Submit your film on Festhome"><img alt="Submit your film" src="https://festhomedocs.com/img/logos/buttons/festhome_white_big.png"></a>
         </div>
-        <p class="cv-note" style="text-align:center;margin-top:22px" data-cv="submit-film-p-2">Submission links will be updated soon. For any enquiry, write to chitranganfest@gmail.com</p>
+        <p class="cv-note" style="text-align:center;margin-top:22px" data-cv="submit-film-p-2">For any enquiry, write to chitranganfest@gmail.com</p>
         <div style="text-align:center;margin-top:22px"><a class="cv-cta" href="contact.html">SUBMISSION ENQUIRIES</a></div>
       </div>
     </section>
